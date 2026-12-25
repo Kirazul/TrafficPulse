@@ -63,12 +63,15 @@ pipeline {
                 withCredentials([usernamePassword(credentialsId: 'github-pat',
                                                   usernameVariable: 'GH_USER',
                                                   passwordVariable: 'GH_TOKEN')]) {
-                    sh '''
-                        echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
-                        IMAGE=ghcr.io/$(echo "$GH_USER" | tr A-Z a-z)/trafic-api:jenkins-$BUILD_NUMBER
-                        docker tag trafic-api:$BUILD_NUMBER $IMAGE
-                        docker push $IMAGE
-                    '''
+                    // retry : réessayer si la connexion coupe pendant l'envoi
+                    retry(3) {
+                        sh '''
+                            echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
+                            IMAGE=ghcr.io/$(echo "$GH_USER" | tr A-Z a-z)/trafic-api:jenkins-$BUILD_NUMBER
+                            docker tag trafic-api:$BUILD_NUMBER $IMAGE
+                            docker push $IMAGE
+                        '''
+                    }
                 }
             }
             post {
