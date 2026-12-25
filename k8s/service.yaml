@@ -1,0 +1,14 @@
+# Adresse stable, qui répartit les requêtes entre les Pods
+apiVersion: v1
+kind: Service
+metadata:
+  name: trafic-api
+  namespace: trafic
+spec:
+  type: NodePort
+  selector:
+    app: trafic-api
+  ports:
+    - port: 8000
+      targetPort: 8000
+      nodePort: 30080

@@ -1,0 +1,8 @@
+# Configuration non secrète, séparée du code
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trafic-config
+  namespace: trafic
+data:
+  MODEL_URI: "model"        # l'API charge le modèle copié dans l'image
