@@ -1,0 +1,61 @@
+# Tout démarrer en une commande, depuis la racine du projet :
+#   docker compose -f docker/docker-compose.yml up --build -d
+name: trafic
+
+services:
+
+  # ----- Service 1 : le serveur MLflow (suivi des essais + Registry) -----
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.17.1
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --allowed-hosts mlflow:5000,localhost:5000
+    ports:
+      - "5000:5000"
+    # volume : les essais et les modèles survivent à la suppression du conteneur
+    volumes:
+      - mlflow-data:/mlflow
+    # le serveur est « healthy » quand /health répond
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # ----- Service 2 : entraîner et enregistrer le champion, puis s'arrêter -----
+  # S'il y a déjà un champion dans le Registry, il ne fait rien.
+  entrainement:
+    image: trafic-api:compose
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    working_dir: /projet
+    command: python registry/initialiser_registry.py
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    # le projet est lu depuis le poste, en lecture seule
+    volumes:
+      - ..:/projet:ro
+    depends_on:
+      mlflow:
+        condition: service_healthy
+
+  # ----- Service 3 : notre API -----
+  api:
+    image: trafic-api:compose
+    ports:
+      - "8000:8000"
+    environment:
+      # le NOM du service sert d'adresse sur le réseau Compose
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MODEL_URI: models:/trafic-model@champion
+    # l'API démarre quand l'entraînement s'est terminé sans erreur
+    depends_on:
+      entrainement:
+        condition: service_completed_successfully
+    restart: on-failure
+
+volumes:
+  mlflow-data:
