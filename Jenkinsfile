@@ -38,6 +38,24 @@ pipeline {
             }
         }
 
+        stage('Tester le conteneur') {
+            steps {
+                // démarrer l'image et vérifier que l'API répond vraiment avant de publier
+                sh '''
+                    docker run -d --name essai-$BUILD_NUMBER trafic-api:$BUILD_NUMBER
+                    for i in $(seq 30); do
+                        docker exec essai-$BUILD_NUMBER python -c "import urllib.request as u; print(u.urlopen('http://localhost:8000/health').read())" && exit 0
+                        sleep 2
+                    done
+                    docker logs essai-$BUILD_NUMBER
+                    exit 1
+                '''
+            }
+            post {
+                always { sh 'docker rm -f essai-$BUILD_NUMBER' }
+            }
+        }
+
         stage('Publier sur GHCR') {
             when { branch 'develop' }
             steps {
