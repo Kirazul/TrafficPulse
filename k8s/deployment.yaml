@@ -39,6 +39,10 @@ spec:
               port: 8000
             initialDelaySeconds: 60  # laisser le temps de charger le modèle
             periodSeconds: 10
+          lifecycle:                 # avant l'arrêt : attendre 5 s, le temps que le Service
+            preStop:                 # n'envoie plus de requêtes à ce Pod (zéro coupure)
+              exec:
+                command: ["sleep", "5"]
           resources:
             requests:                # ressources réservées
               cpu: 100m
