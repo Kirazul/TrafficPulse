@@ -1,0 +1,14 @@
+# Ce qui ne doit pas entrer dans l'image de l'API
+.git/
+.github/
+venv/
+**/__pycache__/
+mlruns/
+mlflow.db
+data/
+notebooks/
+docs/
+k8s/
+jenkins/
+tests/
+.env
