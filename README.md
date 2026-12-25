@@ -104,12 +104,12 @@ minikube service trafic-api -n trafic --url
 
 `develop` contient la dernière version. Chaque partie a sa branche, fusionnée dans `develop`.
 
-| Branche | Partie | Responsable |
-|---|---|---|
-| `projet-modele` | données et modèle | Mohamed Aziz |
-| `projet-mlflow` | suivi et registry | Mohamed Aziz |
-| `projet-api` | API et tests | Rimel |
-| `projet-docker` | Docker et Compose | Mohamed Aziz |
-| `projet-cicd` | GitHub Actions et Jenkins | Rimel |
-| `projet-kubernetes` | Kubernetes | Rimel |
-| `projet-documentation` | README et réflexion | Mohamed Aziz |
+| Branche | Partie |
+|---|---|
+| `projet-modele` | données et modèle |
+| `projet-mlflow` | suivi et registry |
+| `projet-api` | API et tests |
+| `projet-docker` | Docker et Compose |
+| `projet-cicd` | GitHub Actions et Jenkins |
+| `projet-kubernetes` | Kubernetes |
+| `projet-documentation` | README et réflexion |
