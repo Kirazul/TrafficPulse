@@ -1,0 +1,18 @@
+# Environnement Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+rapport.xml
+
+# MLflow : runs et modèles (recréés par les scripts)
+mlruns/
+mlartifacts/
+mlflow.db
+api/model/
+
+# Secrets : jamais dans Git
+.env
+*.pem
