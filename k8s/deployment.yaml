@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trafic-api
+  namespace: trafic
+spec:
+  replicas: 2                        # état désiré : 2 Pods identiques
+  selector:
+    matchLabels:
+      app: trafic-api                # le Deployment gère les Pods portant ce label
+  strategy:
+    type: RollingUpdate              # remplacement progressif, sans coupure
+    rollingUpdate:
+      maxSurge: 1                    # 1 Pod de plus au maximum
+      maxUnavailable: 0              # jamais moins de 2 Pods prêts
+  template:
+    metadata:
+      labels:
+        app: trafic-api
+    spec:
+      containers:
+        - name: api
+          image: trafic-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: trafic-config  # injecte MODEL_URI
+          readinessProbe:            # prêt à recevoir des requêtes ?
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:             # encore en vie ? sinon redémarrer
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 60  # laisser le temps de charger le modèle
+            periodSeconds: 10
+          resources:
+            requests:                # ressources réservées
+              cpu: 100m
+              memory: 256Mi
+            limits:                  # plafond
+              cpu: 500m
+              memory: 1Gi
